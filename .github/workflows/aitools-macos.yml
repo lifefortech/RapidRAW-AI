@@ -49,6 +49,8 @@ jobs:
           codesign --verify --verbose "$app"
           test -s "$app/Contents/Resources/resources/face_detection_yunet_2023mar.onnx"
           hdiutil verify "$bundle"/dmg/*.dmg
+          echo '### DMG SHA-256' >> "$GITHUB_STEP_SUMMARY"
+          (cd "$bundle/dmg" && shasum -a 256 ./*.dmg) >> "$GITHUB_STEP_SUMMARY"
           cp public/splash-dark.jpg "$RUNNER_TEMP/sample.jpg"
           if ! "$exe" export "$RUNNER_TEMP/sample.jpg" --output "$RUNNER_TEMP/edited.jpg" --format jpeg --adjustments "$PWD/portrait.json" 2>&1 | tee "$RUNNER_TEMP/export.log"; then
             if grep -Fq 'Headless export failed: Failed to find a wgpu adapter:' "$RUNNER_TEMP/export.log" && [[ "$(swift -e 'import Metal; print(MTLCreateSystemDefaultDevice() == nil)')" == true ]]; then
