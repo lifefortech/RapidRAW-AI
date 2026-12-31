@@ -118,6 +118,40 @@ fn force_c_numeric_locale() {
     }
 }
 
+#[tauri::command]
+fn installed_for_updates() -> bool {
+    let Ok(exe) = std::env::current_exe() else {
+        return false;
+    };
+    let Some(dir) = exe.parent() else {
+        return false;
+    };
+    if cfg!(target_os = "windows") {
+        return dir.join("uninstall.exe").is_file();
+    }
+    if cfg!(target_os = "macos")
+        && dir.ends_with("Contents/MacOS")
+        && !dir.starts_with("/Volumes")
+        && !dir
+            .components()
+            .any(|c| c.as_os_str() == "AppTranslocation")
+    {
+        return dir.ancestors().nth(2).is_some_and(|app| {
+            app.extension().is_some_and(|ext| ext == "app")
+                && app.join("Contents/Info.plist").is_file()
+        });
+    }
+    false
+}
+
+#[tauri::command]
+fn flush_pending_writes() {
+    video::project_files::finish_writes();
+    metadata::xmp::flush_pending();
+    catalog::index::flush();
+    metadata::exif_cache::flush_all_dirty_caches();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "linux")]
@@ -173,6 +207,7 @@ pub fn run() {
     #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
     {
         builder = builder
+            .plugin(tauri_plugin_updater::Builder::new().build())
             .plugin(tauri_plugin_store::Builder::new().build())
             .plugin(
                 tauri_plugin_clerk::ClerkPluginBuilder::new()
@@ -649,6 +684,8 @@ pub fn run() {
         .manage(video::VideoState::default())
         .manage(crate::video::jobs::JobManager::default())
         .invoke_handler(tauri::generate_handler![
+            flush_pending_writes,
+            installed_for_updates,
             render::gpu::fallback::get_gpu_fallbacks,
             render::gpu::fallback::reset_gpu_fallback,
             render::commands::apply_adjustments,
@@ -956,10 +993,12 @@ pub fn run() {
                 tauri::RunEvent::ExitRequested { api, code, .. } => {
                     api.prevent_exit();
                     video::export::cancel_for_exit(app_handle);
-                    video::project_files::finish_writes();
-                    metadata::xmp::flush_pending();
-                    catalog::index::flush();
-                    metadata::exif_cache::flush_all_dirty_caches();
+                    flush_pending_writes();
+                    if code == Some(tauri::RESTART_EXIT_CODE) {
+                        render::gpu::fallback::abandon_attempt();
+                        app_handle.cleanup_before_exit();
+                        tauri::process::restart(&app_handle.env());
+                    }
                     let code = resolve_exit_code(code, process_exit_code());
                     render::gpu::fallback::abandon_attempt();
 
@@ -971,10 +1010,7 @@ pub fn run() {
                 }
                 tauri::RunEvent::Exit => {
                     video::export::cancel_for_exit(app_handle);
-                    video::project_files::finish_writes();
-                    metadata::xmp::flush_pending();
-                    catalog::index::flush();
-                    metadata::exif_cache::flush_all_dirty_caches();
+                    flush_pending_writes();
                     let code = process_exit_code();
                     render::gpu::fallback::abandon_attempt();
 

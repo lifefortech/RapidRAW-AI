@@ -41,6 +41,7 @@ import ConfirmModal from '../modals/ConfirmModal';
 import Dropdown, { OptionItem } from '../ui/Dropdown';
 import SegmentedControl from '../ui/SegmentedControl';
 import Switch from '../ui/Switch';
+import SoftwareUpdate from './settings/SoftwareUpdate';
 import Input from '../ui/Input';
 import Slider, { SliderChangeEvent } from '../ui/Slider';
 import { ThemeProps, THEMES, DEFAULT_THEME_ID } from '../../utils/themes';
@@ -1241,17 +1242,33 @@ export default function SettingsPanel({
                         />
                       </SettingItem>
 
-                      <SettingItem
-                        inline
-                        label={t('settings.general.checkForUpdates')}
-                        description={t('settings.general.checkForUpdatesDesc')}
-                      >
-                        <Switch
-                          checked={appSettings?.checkForUpdates ?? true}
-                          id="check-for-updates-toggle"
-                          onChange={(checked) => onSettingsChange({ ...appSettings, checkForUpdates: checked })}
-                        />
-                      </SettingItem>
+                      {(osPlatform === 'windows' || osPlatform === 'macos') && (
+                        <>
+                          <SettingItem
+                            inline
+                            label={t('settings.general.checkForUpdates')}
+                            description={t('settings.general.checkForUpdatesDesc')}
+                          >
+                            <Switch
+                              checked={appSettings?.checkForUpdates ?? true}
+                              id="check-for-updates-toggle"
+                              onChange={(checked) => onSettingsChange({ ...appSettings, checkForUpdates: checked })}
+                            />
+                          </SettingItem>
+                          {appSettings?.checkForUpdates !== false && (
+                            <SettingItem inline label={t('settings.general.autoDownloadUpdates')}>
+                              <Switch
+                                id="auto-download-updates"
+                                checked={appSettings?.autoDownloadUpdates ?? false}
+                                onChange={(checked) =>
+                                  onSettingsChange({ ...appSettings, autoDownloadUpdates: checked })
+                                }
+                              />
+                            </SettingItem>
+                          )}
+                          <SoftwareUpdate pendingSettings={restartRequired} />
+                        </>
+                      )}
 
                       <SettingItem label={t('settings.general.font')} description={t('settings.general.fontDesc')}>
                         <Dropdown

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { getVersion } from '@tauri-apps/api/app';
-import { open } from '@tauri-apps/plugin-shell';
+import { useUpdateStore } from '../../store/useUpdateStore';
 import {
   CheckCheck,
   Folder,
@@ -188,26 +187,14 @@ function ThumbnailProgressCount() {
   );
 }
 
-const compareVersions = (v1: string, v2: string) => {
-  const parts1 = v1.split('.').map(Number);
-  const parts2 = v2.split('.').map(Number);
-  const len = Math.max(parts1.length, parts2.length);
-  for (let i = 0; i < len; i++) {
-    const p1 = parts1[i] || 0;
-    const p2 = parts2[i] || 0;
-    if (p1 < p2) return -1;
-    if (p1 > p2) return 1;
-  }
-  return 0;
-};
-
 export default function MainLibrary(props: MainLibraryProps) {
   const { t } = useTranslation();
   const settingsShortcut = useShortcut('open_settings');
   const setUI = useUIStore((state) => state.setUI);
-  const [appVersion, setAppVersion] = useState('');
-  const [isUpdateAvailable, setIsUpdateAvailable] = useState(false);
-  const [latestVersion, setLatestVersion] = useState('');
+  const appVersion = useUpdateStore((s) => s.version);
+  const latestVersion = useUpdateStore((s) => s.update?.version);
+  const isUpdateAvailable = !!latestVersion;
+  const upToDate = useUpdateStore((s) => s.phase === 'current');
   const [isBusyDelayed, setIsBusyDelayed] = useState(false);
   const [isBusyLoaderMounted, setIsBusyLoaderMounted] = useState(false);
   const [isProgressHovered, setIsProgressHovered] = useState(false);
@@ -298,46 +285,6 @@ export default function MainLibrary(props: MainLibraryProps) {
       setIsBusyLoaderMounted(true);
     }
   }, [isBusyDelayed]);
-
-  useEffect(() => {
-    getVersion()
-      .then(setAppVersion)
-      .catch((error) => console.error('Failed to read app version:', error));
-  }, []);
-
-  const settingsLoaded = !!props.appSettings;
-  const checkForUpdates = props.appSettings?.checkForUpdates ?? true;
-
-  useEffect(() => {
-    if (!appVersion || !settingsLoaded || !checkForUpdates) return;
-
-    let cancelled = false;
-    const checkVersion = async () => {
-      try {
-        const response = await fetch('https://api.github.com/repos/CyberTimon/RapidRAW/releases/latest');
-        if (!response.ok) {
-          console.error('Failed to fetch latest release info from GitHub.');
-          return;
-        }
-        const data = await response.json();
-        const latestTag = data.tag_name;
-        if (!latestTag || cancelled) return;
-
-        const latestVersionStr = latestTag.startsWith('v') ? latestTag.substring(1) : latestTag;
-        setLatestVersion(latestVersionStr);
-        setIsUpdateAvailable(compareVersions(appVersion, latestVersionStr) < 0);
-      } catch (error) {
-        console.error('Error checking for updates:', error);
-      }
-    };
-
-    checkVersion();
-    return () => {
-      cancelled = true;
-      setLatestVersion('');
-      setIsUpdateAvailable(false);
-    };
-  }, [appVersion, settingsLoaded, checkForUpdates]);
 
   if (!props.rootPaths || props.rootPaths.length === 0) {
     if (!props.appSettings) {
@@ -475,13 +422,13 @@ export default function MainLibrary(props: MainLibraryProps) {
                             }`}
                             onClick={() => {
                               if (isUpdateAvailable) {
-                                open('https://www.getrapidraw.com/download');
+                                setUI({ isSettingsOpen: true, settingsCategory: 'general' });
                               }
                             }}
                             data-tooltip={
                               isUpdateAvailable
-                                ? t('library.splash.downloadVersion', { version: latestVersion })
-                                : latestVersion
+                                ? t('library.splash.newVersionAvailable') + ' ' + latestVersion
+                                : upToDate
                                   ? t('library.splash.latestVersion')
                                   : undefined
                             }

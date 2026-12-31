@@ -180,6 +180,7 @@ export interface AppSettings {
   enableToolFocusMode?: boolean;
   hideCollapsedPanels?: boolean;
   checkForUpdates?: boolean;
+  autoDownloadUpdates?: boolean;
   openTreeSections?: string[];
   folderIcons?: Record<string, string>;
   targetAlbumId?: string | null;

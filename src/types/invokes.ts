@@ -1,4 +1,6 @@
 export enum Invokes {
+  InstalledForUpdates = 'installed_for_updates',
+  FlushPendingWrites = 'flush_pending_writes',
   AddKeywordsForPaths = 'add_keywords_for_paths',
   ApplyAdjustments = 'apply_adjustments',
   ApplyAdjustmentsToPaths = 'apply_adjustments_to_paths',

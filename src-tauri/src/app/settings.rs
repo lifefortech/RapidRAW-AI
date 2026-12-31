@@ -822,6 +822,8 @@ pub struct AppSettings {
     #[serde(default)]
     pub check_for_updates: Option<bool>,
     #[serde(default)]
+    pub auto_download_updates: Option<bool>,
+    #[serde(default)]
     pub folder_icons: Option<HashMap<String, String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_album_id: Option<String>,
@@ -1087,6 +1089,7 @@ impl Default for AppSettings {
             enable_tool_focus_mode: Some(false),
             hide_collapsed_panels: Some(false),
             check_for_updates: Some(true),
+            auto_download_updates: Some(false),
             folder_icons: Some(HashMap::new()),
             target_album_id: None,
             raw_preprocessing_color_nr: Some(0.5),

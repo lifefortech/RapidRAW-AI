@@ -67,6 +67,7 @@ import LibraryView from './components/views/LibraryView';
 
 import { ContextMenuProvider } from './context/ContextMenuContext';
 import { useSettingsStore } from './store/useSettingsStore';
+import { initializeUpdates } from './store/useUpdateStore';
 import {
   DEFAULT_BOTTOM_PANEL_HEIGHT,
   DEFAULT_PANEL_WIDTH,
@@ -353,6 +354,13 @@ function App() {
     libraryViewMode,
     setLibraryViewMode,
   });
+
+  const automaticUpdates = appSettings ? appSettings.checkForUpdates !== false : null;
+  useEffect(() => {
+    if (automaticUpdates !== null && osPlatform) {
+      initializeUpdates(automaticUpdates && (osPlatform === 'windows' || osPlatform === 'macos'));
+    }
+  }, [automaticUpdates, osPlatform]);
 
   const isAndroid = osPlatform === 'android';
   const COMPACT_EDITOR_MAX_WIDTH = 900;
