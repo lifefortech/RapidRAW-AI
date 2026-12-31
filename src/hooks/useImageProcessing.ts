@@ -16,7 +16,7 @@ import {
 import { Adjustments, COPYABLE_ADJUSTMENT_KEYS, DetailsAdjustment } from '../utils/adjustments';
 import { Invokes } from '../types/invokes';
 import { Panel } from '../types/ui';
-import { debouncedSave, getOriginalAdjustments } from './useEditorActions';
+import { debouncedSave, getOriginalAdjustments, perImageAdjustments } from './useEditorActions';
 import { globalImageCache, releasePreviewUrl } from '../utils/ImageLRUCache';
 import { prepareAdjustmentsPayload } from '../utils/backendPayload';
 import { calculateTargetResolution, getVisibleImageRegion } from '../utils/previewResolution';
@@ -560,7 +560,11 @@ export function useImageProcessing(
           if (AI_BASE_KEYS.some((key) => prev.adjustments[key] !== adjustments[key])) debouncedSave.flush();
 
           const otherPaths = multiSelectedPaths.filter((p) => p !== selectedImage.path);
-          if (appSettings?.copyPasteSettings?.autoSync && otherPaths.length > 0) {
+          if (
+            appSettings?.copyPasteSettings?.autoSync &&
+            otherPaths.length > 0 &&
+            !perImageAdjustments.has(adjustments)
+          ) {
             const delta: Partial<Adjustments> = {};
             const includedKeys = appSettings?.copyPasteSettings?.includedAdjustments || COPYABLE_ADJUSTMENT_KEYS;
             for (const key of Object.keys(adjustments) as Array<keyof Adjustments>) {

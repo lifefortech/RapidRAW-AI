@@ -753,8 +753,9 @@ pub(crate) async fn export_images_impl(
                             &source_path_str,
                             &settings,
                             &mut js_adjustments,
-                            *mode,
-                        );
+                            mode,
+                            &app_handle_clone,
+                        )?;
                     }
                     if is_current_edit {
                         wait_for_ai_bases(
@@ -1147,8 +1148,8 @@ pub async fn run_headless_export(
             .transpose()
             .map_err(|e| format!("Invalid autoAdjust in adjustments file: {e}"))?;
         if let Some(crate::adjustments::auto_adjust::AutoAdjustMode::Portrait { strength, .. }) =
-            auto
-            && !(1..=100).contains(&strength)
+            &auto
+            && !(1..=100).contains(strength)
         {
             return Err("Portrait strength must be between 1 and 100".to_string());
         }

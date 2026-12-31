@@ -399,7 +399,13 @@
       "same": "Choose two different files",
       "saved": "Saved to My reference",
       "sunset": "Sunset",
-      "title": "Wedding portraits"
+      "daily": "Everyday",
+      "empty": "No matching region found. Only global adjustments were applied.",
+      "eyes": "Eyes and brows",
+      "people": "People",
+      "skin": "Skin",
+      "title": "Quick edit",
+      "zones": "AI regions"
     },
     "thumbnail": {
       "addToAlbum": "Add to Album",

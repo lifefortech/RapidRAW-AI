@@ -403,7 +403,13 @@
       "same": "Scegli due file diversi",
       "saved": "Riferimento salvato",
       "sunset": "Tramonto",
-      "title": "Ritratti di nozze"
+      "daily": "Quotidiano",
+      "empty": "Nessuna zona rilevata. Applicate solo le modifiche globali.",
+      "eyes": "Occhi e sopracciglia",
+      "people": "Persone",
+      "skin": "Pelle",
+      "title": "Ritocco rapido",
+      "zones": "Zone IA"
     },
     "thumbnail": {
       "addToAlbum": "Aggiungi all'Album",

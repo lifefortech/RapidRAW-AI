@@ -399,7 +399,13 @@
       "same": "Chọn hai tệp khác nhau",
       "saved": "Đã lưu mẫu",
       "sunset": "Hoàng hôn",
-      "title": "Chân dung cưới"
+      "daily": "Hằng ngày",
+      "empty": "Không tìm thấy vùng phù hợp. Chỉ áp dụng điều chỉnh toàn ảnh.",
+      "eyes": "Mắt và lông mày",
+      "people": "Chân dung",
+      "skin": "Da",
+      "title": "Chỉnh nhanh",
+      "zones": "Vùng AI"
     },
     "thumbnail": {
       "addToAlbum": "Thêm vào album",

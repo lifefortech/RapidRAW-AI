@@ -399,7 +399,13 @@
       "same": "다른 파일을 선택하세요",
       "saved": "참조 색감을 저장했습니다",
       "sunset": "노을",
-      "title": "웨딩 보정"
+      "daily": "일상",
+      "empty": "대상 영역을 찾지 못해 전체 보정만 적용했습니다.",
+      "eyes": "눈과 눈썹",
+      "people": "인물",
+      "skin": "피부",
+      "title": "빠른 보정",
+      "zones": "AI 영역"
     },
     "thumbnail": {
       "addToAlbum": "앨범에 추가",

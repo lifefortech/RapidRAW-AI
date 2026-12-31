@@ -412,8 +412,13 @@ async fn update_sidecars_from_images(
     app_handle: AppHandle,
     operation: &'static str,
     fast_decode: bool,
-    update: impl Fn(&DynamicImage, &str, &AppSettings, &mut Value) + Send + Sync + 'static,
+    update: impl Fn(&DynamicImage, &str, &AppSettings, &mut Value) -> Result<(), String>
+    + Send
+    + Sync
+    + 'static,
 ) -> Result<(), String> {
+    let failure = std::sync::Arc::new(std::sync::Mutex::new(None));
+    let failed = failure.clone();
     let state = app_handle.state::<AppState>();
     add_to_thumbnail_queue(&state, paths.len(), &app_handle);
 
@@ -452,22 +457,34 @@ async fn update_sidecars_from_images(
                 )
                 .map_err(|e| e.to_string())?;
 
+                let before = crate::metadata::sidecar::try_load(&sidecar_path)
+                    .map_err(|e| e.to_string())?
+                    .adjustments;
+                let mut edits = if before.is_null() {
+                    default_adjustments(&source_path)
+                } else {
+                    before.clone()
+                };
+                update(&image, &source_path_str, &settings, &mut edits)?;
                 let record = Record::new(Kind::Auto);
+                let mut changed = false;
                 update_sidecar_recorded(&sidecar_path, &source_path, Some(&record), |metadata| {
-                    if metadata.adjustments.is_null() {
-                        metadata.adjustments = default_adjustments(&source_path);
+                    if metadata.adjustments == before {
+                        metadata.adjustments = edits;
+                    } else {
+                        changed = true;
                     }
-                    update(
-                        &image,
-                        &source_path_str,
-                        &settings,
-                        &mut metadata.adjustments,
-                    );
                 })
                 .map_err(|e| e.to_string())?;
+                if changed {
+                    return Err("Edits changed during processing".into());
+                }
                 Ok(image)
             })()
-            .map_err(|e| eprintln!("Failed to apply {} to {}: {}", operation, path, e))
+            .inspect_err(|e| {
+                log::error!("Failed to apply {operation} to {path}: {e}");
+                failed.lock().unwrap().get_or_insert_with(|| e.clone());
+            })
             .ok();
 
             let result = generate_single_thumbnail_and_cache(
@@ -505,7 +522,8 @@ async fn update_sidecars_from_images(
         run_workers(workers, paths.iter(), process);
     })
     .await
-    .map_err(|e| e.to_string())
+    .map_err(|e| e.to_string())?;
+    failure.lock().unwrap().take().map_or(Ok(()), Err)
 }
 
 #[tauri::command]
@@ -515,13 +533,21 @@ pub async fn apply_auto_adjustments_to_paths(
     app_handle: AppHandle,
 ) -> Result<(), String> {
     let mode = mode.unwrap_or_default();
+    let zoned = matches!(&mode, AutoAdjustMode::Portrait { zones, .. } if *zones != crate::adjustments::portrait::Zones::Off);
     update_sidecars_from_images(
         paths,
-        app_handle,
+        app_handle.clone(),
         "auto adjustments",
-        true,
+        !zoned,
         move |image, source_path, settings, adjustments| {
-            apply_auto_to_image(image, source_path, settings, adjustments, mode);
+            apply_auto_to_image(
+                image,
+                source_path,
+                settings,
+                adjustments,
+                &mode,
+                &app_handle,
+            )
         },
     )
     .await
@@ -542,7 +568,8 @@ pub async fn apply_auto_straighten_to_paths(
                 image,
                 source_path,
                 adjustments,
-            )
+            );
+            Ok(())
         },
     )
     .await

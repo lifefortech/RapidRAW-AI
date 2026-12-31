@@ -403,7 +403,13 @@
       "same": "Tria dos fitxers diferents",
       "saved": "Referència desada",
       "sunset": "Capvespre",
-      "title": "Retrats de casament"
+      "daily": "Quotidià",
+      "empty": "No s’ha detectat cap zona. Només s’han aplicat els ajustos globals.",
+      "eyes": "Ulls i celles",
+      "people": "Persones",
+      "skin": "Pell",
+      "title": "Retoc ràpid",
+      "zones": "Zones amb IA"
     },
     "thumbnail": {
       "addToAlbum": "Afegir a l'àlbum",

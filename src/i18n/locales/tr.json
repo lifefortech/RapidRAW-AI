@@ -399,7 +399,13 @@
       "same": "Farklı dosyalar seçin",
       "saved": "Örnek kaydedildi",
       "sunset": "Gün batımı",
-      "title": "Düğün portreleri"
+      "daily": "Günlük",
+      "empty": "Bölge bulunamadı. Yalnızca genel ayarlar uygulandı.",
+      "eyes": "Gözler ve kaşlar",
+      "people": "İnsanlar",
+      "skin": "Cilt",
+      "title": "Hızlı düzenleme",
+      "zones": "Yapay zekâ bölgeleri"
     },
     "thumbnail": {
       "addToAlbum": "Albüme Ekle",

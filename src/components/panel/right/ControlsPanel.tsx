@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { portraitMenu } from './PortraitMenu';
 import { isPhotoFile } from '../../../store/videoIntegration';
-import { Heart, RotateCcw, PencilSparkles, ChartArea, LayoutList } from 'lucide-react';
+import { WandSparkles, RotateCcw, PencilSparkles, ChartArea, LayoutList } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -245,7 +245,7 @@ export default function Controls() {
               showContextMenu(rect.left, rect.bottom, portraitMenu(handleAutoAdjustments));
             }}
           >
-            <Heart size={18} />
+            <WandSparkles size={18} />
           </button>
         )}
         <button

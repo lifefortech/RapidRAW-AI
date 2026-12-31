@@ -1124,6 +1124,45 @@ fn run_jobs(
     })
 }
 
+pub(crate) fn generate_auto_masks(
+    app: &AppHandle,
+    path: &str,
+    base: &DynamicImage,
+    adjustments: &Value,
+) -> Result<Vec<Value>, String> {
+    static INFERENCE: Mutex<()> = Mutex::new(());
+    let _guard = INFERENCE.lock().unwrap_or_else(|e| e.into_inner());
+    let source_path = parse_virtual_path(path).0;
+    let source_id = source_id(&source_path).ok_or("Unable to read the source image")?;
+    let mut cached = None;
+    let warped = mask_source(
+        &mut cached,
+        base,
+        crate::decode::formats::is_raw_file(&source_path),
+        &source_path.to_string_lossy(),
+        adjustments,
+    )?;
+    let mut masks = Vec::new();
+    for container in adjustments["masks"].as_array().into_iter().flatten() {
+        let sub = &container["subMasks"][0];
+        let id = sub_mask_id(sub).ok_or("Missing mask ID")?;
+        let kind = MaskKind::from_type(sub["type"].as_str().unwrap_or_default())
+            .ok_or("Invalid mask type")?;
+        let (_, result, no_match) =
+            generate_mask(app, path, adjustments, id, kind, warped, &source_id)?;
+        if no_match.is_some() {
+            if kind == MaskKind::Face {
+                break;
+            }
+            continue;
+        }
+        let mut mask = container.clone();
+        copy_mask_result(kind, &mut mask["subMasks"][0]["parameters"], &result);
+        masks.push(mask);
+    }
+    Ok(masks)
+}
+
 fn generate_mask(
     app_handle: &AppHandle,
     path: &str,

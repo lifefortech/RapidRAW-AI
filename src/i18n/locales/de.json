@@ -399,7 +399,13 @@
       "same": "Zwei verschiedene Dateien wählen",
       "saved": "Als Vorlage gespeichert",
       "sunset": "Abendrot",
-      "title": "Hochzeitsporträts"
+      "daily": "Alltag",
+      "empty": "Kein Bereich erkannt. Nur globale Anpassungen angewendet.",
+      "eyes": "Augen und Brauen",
+      "people": "Personen",
+      "skin": "Haut",
+      "title": "Schnellkorrektur",
+      "zones": "KI-Bereiche"
     },
     "thumbnail": {
       "addToAlbum": "Zu Album hinzufügen",

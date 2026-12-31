@@ -1,4 +1,4 @@
-import type { PortraitMode } from '../components/panel/right/PortraitMenu';
+import { zoneProgress, type PortraitMode } from '../components/panel/right/PortraitMenu';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-toastify';
@@ -175,15 +175,26 @@ const getCompareState = (mode: CompareMode, adjustments: Adjustments) =>
     ? { showOriginal: true, previewOverride: getOriginalAdjustments(adjustments), compareView: 'off' as const }
     : { showOriginal: false, previewOverride: null, compareView: mode };
 
-export const reloadAdjustmentsForPaths = async (paths: string[]) => {
-  const { setEditor, resetHistory } = useEditorStore.getState();
+export const perImageAdjustments = new WeakSet<Adjustments>();
+
+export const reloadAdjustmentsForPaths = async (paths: string[], batchStartedAt?: number) => {
+  const { adjustments, resetHistory } = useEditorStore.getState();
   const selectedImage = photoEditorImage();
   const { libraryActivePath, setLibrary } = useLibraryStore.getState();
   if (selectedImage && paths.includes(selectedImage.path)) {
     const meta: any = await invoke(Invokes.LoadMetadata, { path: selectedImage.path });
-    if (photoEditorImage()?.path === selectedImage.path && meta.adjustments && !meta.adjustments.is_null) {
+    const current = useEditorStore.getState();
+    const editing =
+      current.isSliderDragging ||
+      current.adjustments !== adjustments ||
+      (batchStartedAt !== undefined &&
+        (current.history[current.historyIndex] !== adjustments ||
+          current.historySteps.some(
+            (step) => (step.time ?? 0) >= batchStartedAt || (step.undoneAt ?? 0) >= batchStartedAt,
+          )));
+    if (!editing && photoEditorImage()?.path === selectedImage.path && meta.adjustments && !meta.adjustments.is_null) {
       const normalized = normalizeLoadedAdjustments(meta.adjustments);
-      setEditor({ adjustments: normalized });
+      if (batchStartedAt !== undefined) perImageAdjustments.add(normalized);
       resetHistory(normalized, selectedImage.path, true);
     }
   }
@@ -239,7 +250,15 @@ export function useEditorActions() {
       if (label) debouncedSetHistory.flush();
       setEditor((state) => {
         const prev = state.adjustments;
-        const newAdjustments = withAnchors(typeof value === 'function' ? value(prev) : { ...prev, ...value });
+        let newAdjustments = withAnchors(typeof value === 'function' ? value(prev) : { ...prev, ...value });
+        if (newAdjustments.masks !== prev.masks && newAdjustments.masks.some((m) => m.zoneSlot && !m.zoneEdited)) {
+          const masks = newAdjustments.masks.map((mask) => {
+            if (!mask.zoneSlot || mask.zoneEdited) return mask;
+            const previous = prev.masks.find((m) => m.id === mask.id);
+            return previous && !isSameValue(mask, previous) ? { ...mask, zoneEdited: true } : mask;
+          });
+          newAdjustments = { ...newAdjustments, masks };
+        }
         if (isSameValue(newAdjustments, prev)) return state;
         if (record) markHistoryRecord(newAdjustments, record);
         debouncedSetHistory(newAdjustments, label);
@@ -276,10 +295,11 @@ export function useEditorActions() {
   );
 
   const handleAutoAdjustments = useCallback(
-    async (mode: AutoAdjustMode | PortraitMode = AutoAdjustMode.Normal) => {
+    async (mode: AutoAdjustMode | PortraitMode = AutoAdjustMode.Normal, batch = false) => {
       const { selectedImage } = useEditorStore.getState();
       if (!selectedImage || (!selectedImage.isReady && !(await waitForImageReady(selectedImage.path)))) return;
       const { adjustments } = useEditorStore.getState();
+      const progress = typeof mode === 'string' ? undefined : zoneProgress(mode, t);
       try {
         const autoAdjustments: Adjustments = await invoke(Invokes.CalculateAutoAdjustments, {
           jsAdjustments: adjustments,
@@ -287,6 +307,12 @@ export function useEditorActions() {
         });
         const current = useEditorStore.getState();
         if (current.selectedImage?.path !== selectedImage.path || current.adjustments !== adjustments) return;
+        if (autoAdjustments.masks) {
+          autoAdjustments.masks = normalizeLoadedAdjustments({ ...adjustments, ...autoAdjustments }).masks;
+        }
+        if (progress !== undefined && !autoAdjustments.masks?.some((m) => m.zoneSlot && !m.zoneEdited)) {
+          toast.info(t('contextMenus.portrait.empty'));
+        }
         setAdjustments(
           (prev: Adjustments) => ({
             ...prev,
@@ -295,8 +321,12 @@ export function useEditorActions() {
           }),
           typeof mode === 'string' ? t('contextMenus.editor.autoAdjust') : t('contextMenus.portrait.title'),
         );
+        const applied = useEditorStore.getState().adjustments;
+        if ((batch || typeof mode !== 'string') && applied !== adjustments) perImageAdjustments.add(applied);
       } catch (err) {
         toast.error(t('contextMenus.toasts.failedApplyAuto', { err }));
+      } finally {
+        if (progress !== undefined) toast.dismiss(progress);
       }
     },
     [setAdjustments, t],

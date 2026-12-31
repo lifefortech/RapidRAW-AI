@@ -407,7 +407,13 @@
       "same": "Wybierz dwa różne pliki",
       "saved": "Wzór zapisany",
       "sunset": "Zachód",
-      "title": "Portrety ślubne"
+      "daily": "Codzienne",
+      "empty": "Nie znaleziono obszaru. Zastosowano tylko korekty globalne.",
+      "eyes": "Oczy i brwi",
+      "people": "Ludzie",
+      "skin": "Skóra",
+      "title": "Szybka korekta",
+      "zones": "Obszary AI"
     },
     "thumbnail": {
       "addToAlbum": "Dodaj do albumu",

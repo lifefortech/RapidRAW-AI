@@ -399,7 +399,13 @@
       "same": "Kies twee verschillende bestanden",
       "saved": "Referentie opgeslagen",
       "sunset": "Avondrood",
-      "title": "Bruidsportretten"
+      "daily": "Dagelijks",
+      "empty": "Geen gebied gevonden. Alleen globale aanpassingen zijn toegepast.",
+      "eyes": "Ogen en wenkbrauwen",
+      "people": "Mensen",
+      "skin": "Huid",
+      "title": "Snel bewerken",
+      "zones": "AI-zones"
     },
     "thumbnail": {
       "addToAlbum": "Aan album toevoegen",

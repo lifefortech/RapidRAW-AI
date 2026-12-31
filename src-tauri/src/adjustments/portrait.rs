@@ -31,6 +31,7 @@ pub struct Grade {
 #[derive(Debug, Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Look {
+    Daily,
     Natural,
     Pearl,
     French,
@@ -46,6 +47,7 @@ pub enum Look {
 impl Look {
     fn grade(self) -> Grade {
         let (brightness, contrast, temperature, tint, saturation, blacks) = match self {
+            Self::Daily => (0.05, 3., 0., 0., 2., 0.),
             Self::Natural => (0.09, 4., 0., 0., -2., 0.),
             Self::Pearl => (0.17, -3., -2., 0.5, -6., 3.),
             Self::French => (-0.06, 12., 6., 2., -10., 5.),
@@ -65,6 +67,143 @@ impl Look {
             saturation,
             blacks,
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Zones {
+    #[default]
+    Off,
+    Subject,
+    People,
+    Sky,
+}
+
+impl Zones {
+    pub fn apply(
+        self,
+        app: &tauri::AppHandle,
+        image: &DynamicImage,
+        path: &str,
+        current: &Value,
+        strength: u8,
+        labels: &std::collections::HashMap<String, String>,
+    ) -> Result<Option<Value>, String> {
+        let mut masks: Vec<_> = current["masks"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|mask| mask["zoneSlot"].is_null() || mask["zoneEdited"] == true)
+            .cloned()
+            .collect();
+        let removed = current["masks"]
+            .as_array()
+            .is_some_and(|prior| prior.len() != masks.len());
+        if self == Self::Off {
+            return Ok(removed.then_some(Value::Array(masks)));
+        }
+        let mask = |key: &str, kind: &str, parts: &[&str], mut edits: Value| {
+            let mut parameters = json!({"grow": 0, "feather": 0});
+            if !parts.is_empty() {
+                parameters["parts"] = json!(parts);
+            }
+            edits["activeTools"] = json!({"basic":true, "presence":true, "colorPresence":true});
+            json!({
+                "id": uuid::Uuid::new_v4().to_string(), "zoneSlot":key,
+                "name": format!("AI · {}", labels.get(key).map_or(key, String::as_str)),
+                "visible":true, "invert":false, "opacity":strength.min(100),
+                "adjustments":edits,
+                "subMasks":[{
+                    "id":uuid::Uuid::new_v4().to_string(), "type":kind, "mode":"additive",
+                    "visible":true, "opacity":100, "invert":false, "parameters":parameters
+                }]
+            })
+        };
+        let mut pending = current.clone();
+        pending["masks"] = match self {
+            Self::Off => return Ok(None),
+            Self::Subject => json!([mask(
+                "subject",
+                "ai-foreground",
+                &[],
+                json!({"shadows":9,"exposure":0.1,"clarity":5,"vibrance":4,"highlights":-6})
+            )]),
+            Self::People => json!([
+                mask(
+                    "skin",
+                    "ai-face",
+                    &["faceSkin", "bodySkin"],
+                    json!({"exposure":0.07,"highlights":-9,"structure":-9,"clarity":-4,"saturation":-3})
+                ),
+                mask(
+                    "eyes",
+                    "ai-face",
+                    &["iris", "eyebrows"],
+                    json!({"shadows":9,"clarity":10,"structure":7})
+                ),
+                mask(
+                    "hair",
+                    "ai-face",
+                    &["hair"],
+                    json!({"shadows":12,"structure":5})
+                ),
+                mask(
+                    "background",
+                    "ai-foreground",
+                    &[],
+                    json!({"exposure":-0.12,"saturation":-5,"clarity":-3})
+                )
+            ]),
+            Self::Sky => json!([mask(
+                "sky",
+                "ai-sky",
+                &[],
+                json!({"highlights":-24,"whites":-6,"dehaze":6,"vibrance":6})
+            )]),
+        };
+        let mut generated = crate::ai::jobs::generate_auto_masks(app, path, image, &pending)?;
+        if generated.is_empty() {
+            log::info!("Auto zones {self:?}: no matching region");
+            return Ok(removed.then_some(Value::Array(masks)));
+        }
+        if self == Self::Subject {
+            let mut background = mask(
+                "background",
+                "ai-foreground",
+                &[],
+                json!({"exposure":-0.15,"clarity":-4,"saturation":-6}),
+            );
+            background["subMasks"][0]["parameters"] =
+                generated[0]["subMasks"][0]["parameters"].clone();
+            generated.push(background);
+        }
+        if matches!(self, Self::Subject | Self::People)
+            && let Some(last) = generated.last_mut()
+            && last["subMasks"][0]["type"] == "ai-foreground"
+        {
+            last["invert"] = json!(true);
+        }
+        log::info!("Auto zones {self:?}: {} masks", generated.len());
+        generated.retain(|candidate| {
+            !masks.iter().any(|known| {
+                known["zoneEdited"] == true && known["zoneSlot"] == candidate["zoneSlot"]
+            })
+        });
+        let visible = masks
+            .iter()
+            .filter(|m| {
+                m["visible"] != false && m["subMasks"].as_array().is_some_and(|s| !s.is_empty())
+            })
+            .count();
+        if visible + generated.len() > crate::render::uniforms::MAX_MASKS {
+            return Err(format!(
+                "Mask limit: {}",
+                crate::render::uniforms::MAX_MASKS
+            ));
+        }
+        masks.extend(generated);
+        Ok(Some(Value::Array(masks)))
     }
 }
 
@@ -264,10 +403,10 @@ pub fn adjustments(
     strength: u8,
     has_white_balance: bool,
 ) -> Value {
-    let portrait = matches!(look, Look::Natural | Look::Pearl);
+    let portrait = matches!(look, Look::Daily | Look::Natural | Look::Pearl);
     let s = sample(image, is_raw, exposure, portrait);
     let mut grade = look.grade();
-    if portrait && !has_white_balance {
+    if matches!(look, Look::Natural | Look::Pearl) && !has_white_balance {
         let cast = s.neutral.x as f64;
         grade.temperature -= (cast.signum() * (cast.abs() - 0.035).max(0.) * 55.).clamp(-15., 15.);
         grade.tint -= (s.neutral.y as f64 * 50.).clamp(-4., 4.);
@@ -288,7 +427,7 @@ pub fn adjustments(
     let monochrome = grade.saturation <= -100. && strength >= 100;
     let brightness = (grade.brightness + 0.12 * fill).clamp(-0.5, 0.5);
     let clarity = match look {
-        Look::Natural => 2.,
+        Look::Daily | Look::Natural => 2.,
         Look::Pearl => -2.,
         _ => -4.,
     };

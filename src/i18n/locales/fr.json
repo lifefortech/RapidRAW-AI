@@ -403,7 +403,13 @@
       "same": "Choisissez deux fichiers différents",
       "saved": "Enregistré dans Ma référence",
       "sunset": "Crépuscule",
-      "title": "Portraits de mariage"
+      "daily": "Quotidien",
+      "empty": "Aucune zone détectée. Seuls les réglages globaux ont été appliqués.",
+      "eyes": "Yeux et sourcils",
+      "people": "Personnes",
+      "skin": "Peau",
+      "title": "Retouche rapide",
+      "zones": "Zones IA"
     },
     "thumbnail": {
       "addToAlbum": "Ajouter à l'album",

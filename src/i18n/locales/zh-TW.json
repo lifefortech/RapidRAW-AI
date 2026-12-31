@@ -399,7 +399,13 @@
       "same": "請選擇不同的原片與初修版",
       "saved": "色調已儲存到「我的參考」",
       "sunset": "夕陽",
-      "title": "婚紗初修"
+      "daily": "日常悅色",
+      "empty": "未偵測到對應區域，僅套用全域調整。",
+      "eyes": "眼睛與眉毛",
+      "people": "人像",
+      "skin": "皮膚",
+      "title": "智慧初修",
+      "zones": "AI 分區"
     },
     "thumbnail": {
       "addToAlbum": "新增到相簿",

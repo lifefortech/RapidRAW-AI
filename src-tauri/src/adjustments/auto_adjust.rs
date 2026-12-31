@@ -251,7 +251,7 @@ pub fn perform_auto_analysis(image: &DynamicImage, exposure: f32) -> AutoAdjustm
     }
 }
 
-#[derive(Deserialize, Debug, Clone, Copy, Default)]
+#[derive(Deserialize, Debug, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub enum AutoAdjustMode {
     Subtle,
@@ -261,6 +261,10 @@ pub enum AutoAdjustMode {
     Portrait {
         look: portrait::Look,
         strength: u8,
+        #[serde(default)]
+        zones: portrait::Zones,
+        #[serde(default)]
+        labels: std::collections::HashMap<String, String>,
     },
 }
 
@@ -269,8 +273,9 @@ pub fn apply_auto_to_image(
     source_path: &str,
     settings: &AppSettings,
     adjustments: &mut serde_json::Value,
-    mode: AutoAdjustMode,
-) {
+    mode: &AutoAdjustMode,
+    app: &tauri::AppHandle,
+) -> Result<(), String> {
     let is_raw = is_raw_file(source_path);
     let base = base_look(
         adjustments,
@@ -278,7 +283,15 @@ pub fn apply_auto_to_image(
         as_shot(source_path),
         resolve_render_options(settings, is_raw),
     );
-    let auto_adjustments_json = auto_adjustments(image, is_raw, base.exposure, mode, adjustments);
+    let auto_adjustments_json = auto_adjustments(
+        image,
+        is_raw,
+        base.exposure,
+        mode,
+        adjustments,
+        source_path,
+        app,
+    )?;
 
     let mut active_tools = crate::render::adjustment_utils::active_tools(adjustments);
 
@@ -300,33 +313,45 @@ pub fn apply_auto_to_image(
             }
         }
     }
+    Ok(())
 }
 
 fn auto_adjustments(
     image: &DynamicImage,
     is_raw: bool,
     exposure: f32,
-    mode: AutoAdjustMode,
+    mode: &AutoAdjustMode,
     current: &serde_json::Value,
-) -> serde_json::Value {
+    path: &str,
+    app: &tauri::AppHandle,
+) -> Result<serde_json::Value, String> {
     let k = match mode {
         AutoAdjustMode::Subtle => 0.5,
         AutoAdjustMode::Normal => 1.0,
         AutoAdjustMode::Strong => 1.5,
-        AutoAdjustMode::Portrait { look, strength } => {
-            return portrait::adjustments(
+        AutoAdjustMode::Portrait {
+            look,
+            strength,
+            zones,
+            labels,
+        } => {
+            let mut patch = portrait::adjustments(
                 image,
                 is_raw,
                 exposure,
-                look,
-                strength,
+                *look,
+                *strength,
                 current["whiteBalance"].is_object(),
             );
+            if let Some(masks) = zones.apply(app, image, path, current, *strength, labels)? {
+                patch["masks"] = masks;
+            }
+            return Ok(patch);
         }
     };
     let results = perform_auto_analysis(image, exposure);
     let c = |v: f64| (v * k).clamp(-100.0, 100.0);
-    json!({
+    Ok(json!({
         "exposure": (results.exposure * k).clamp(-5.0, 5.0),
         "contrast": c(results.contrast),
         "highlights": c(results.highlights),
@@ -344,14 +369,14 @@ fn auto_adjustments(
             "presence": true,
             "vignette": true
         }
-    })
+    }))
 }
 
 #[tauri::command]
-pub fn calculate_auto_adjustments(
+pub async fn calculate_auto_adjustments(
     js_adjustments: serde_json::Value,
     mode: Option<AutoAdjustMode>,
-    state: tauri::State<AppState>,
+    state: tauri::State<'_, AppState>,
     app_handle: tauri::AppHandle,
 ) -> Result<serde_json::Value, String> {
     let loaded_image = state
@@ -368,11 +393,17 @@ pub fn calculate_auto_adjustments(
         loaded_image.as_shot,
         render,
     );
-    Ok(auto_adjustments(
-        &loaded_image.image,
-        loaded_image.is_raw,
-        base.exposure,
-        mode.unwrap_or_default(),
-        &js_adjustments,
-    ))
+    tauri::async_runtime::spawn_blocking(move || {
+        auto_adjustments(
+            &loaded_image.image,
+            loaded_image.is_raw,
+            base.exposure,
+            &mode.unwrap_or_default(),
+            &js_adjustments,
+            &loaded_image.path,
+            &app_handle,
+        )
+    })
+    .await
+    .map_err(|err| err.to_string())?
 }

@@ -598,6 +598,8 @@ export interface MaskAdjustments {
 }
 
 export interface MaskContainer {
+  zoneSlot?: string;
+  zoneEdited?: boolean;
   adjustments: MaskAdjustments;
   id?: any;
   invert: boolean;

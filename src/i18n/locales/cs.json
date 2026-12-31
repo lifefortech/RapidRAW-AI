@@ -407,7 +407,13 @@
       "same": "Vyberte různé soubory",
       "saved": "Vzor uložen",
       "sunset": "Soumrak",
-      "title": "Svatební portréty"
+      "daily": "Běžné fotky",
+      "empty": "Oblast nenalezena. Použity jen celkové úpravy.",
+      "eyes": "Oči a obočí",
+      "people": "Lidé",
+      "skin": "Pleť",
+      "title": "Rychlé úpravy",
+      "zones": "Oblasti AI"
     },
     "thumbnail": {
       "addToAlbum": "Přidat do alba",

@@ -54,6 +54,7 @@ import {
   Camera,
   Map,
   Heart,
+  WandSparkles,
   Car,
   Briefcase,
   User,
@@ -110,7 +111,7 @@ import {
   LENS_CORRECTION_AUTO,
   LENS_CORRECTION_OFF,
 } from '../utils/adjustments';
-import { portraitMenu, type PortraitMode } from '../components/panel/right/PortraitMenu';
+import { portraitMenu, zoneProgress, type PortraitMode } from '../components/panel/right/PortraitMenu';
 import TaggingSubMenu from '../components/panel/library/TaggingSubMenu';
 import {
   adjustmentsCopySource,
@@ -550,7 +551,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
             {
               photoOnly: true,
               label: t('contextMenus.portrait.title'),
-              icon: Heart,
+              icon: WandSparkles,
               disabled: !selectedImage?.isReady,
               submenu: portraitMenu(handleAutoAdjustments),
             },
@@ -923,16 +924,21 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
         const editingPath = activeView === 'editor' ? selectedImage?.path : undefined;
         const batchPaths = finalSelection.filter((p) => p !== editingPath);
         if (batchPaths.length < finalSelection.length) {
-          handleAutoAdjustments(mode);
+          handleAutoAdjustments(mode, true);
         }
         if (batchPaths.length === 0) return;
         batchPaths.forEach((p) => globalImageCache.delete(p));
 
+        const progress = typeof mode === 'string' ? undefined : zoneProgress(mode, t);
+        const batchStartedAt = Date.now();
         invoke(Invokes.ApplyAutoAdjustmentsToPaths, { paths: batchPaths, mode })
-          .then(() => reloadAdjustmentsForPaths(batchPaths))
           .catch((err) => {
             console.error('Failed to apply auto adjustments to paths:', err);
             toast.error(t('contextMenus.toasts.failedApplyAuto', { err }));
+          })
+          .finally(() => {
+            if (progress !== undefined) toast.dismiss(progress);
+            void reloadAdjustmentsForPaths(batchPaths, batchStartedAt).catch(console.error);
           });
       };
 
@@ -1024,8 +1030,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
             {
               photoOnly: true,
               label: t('contextMenus.portrait.title'),
-              icon: Heart,
-
+              icon: WandSparkles,
               submenu: portraitMenu(handleApplyAutoAdjustmentsToSelection, selectionCount),
             },
             {

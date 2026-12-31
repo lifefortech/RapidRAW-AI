@@ -399,7 +399,13 @@
       "same": "Välj två olika filer",
       "saved": "Referens sparad",
       "sunset": "Solnedgång",
-      "title": "Bröllopsporträtt"
+      "daily": "Vardag",
+      "empty": "Inget område hittades. Bara globala justeringar användes.",
+      "eyes": "Ögon och ögonbryn",
+      "people": "Personer",
+      "skin": "Hud",
+      "title": "Snabbredigering",
+      "zones": "AI-områden"
     },
     "thumbnail": {
       "addToAlbum": "Lägg till i album",

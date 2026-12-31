@@ -403,7 +403,13 @@
       "same": "Elige dos archivos distintos",
       "saved": "Guardado en Mi referencia",
       "sunset": "Ocaso",
-      "title": "Retratos de boda"
+      "daily": "Cotidiano",
+      "empty": "Sin zonas detectadas. Solo se aplicaron ajustes globales.",
+      "eyes": "Ojos y cejas",
+      "people": "Personas",
+      "skin": "Piel",
+      "title": "Retoque rápido",
+      "zones": "Zonas con IA"
     },
     "thumbnail": {
       "addToAlbum": "Agregar al álbum",

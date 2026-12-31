@@ -407,7 +407,13 @@
       "same": "Pasirinkite skirtingus failus",
       "saved": "Pavyzdys įrašytas",
       "sunset": "Saulėlydis",
-      "title": "Vestuvių portretai"
+      "daily": "Kasdienė",
+      "empty": "Sritis neaptikta. Pritaikyti tik bendrieji pakeitimai.",
+      "eyes": "Akys ir antakiai",
+      "people": "Žmonės",
+      "skin": "Oda",
+      "title": "Greitas taisymas",
+      "zones": "DI sritys"
     },
     "thumbnail": {
       "addToAlbum": "Pridėti į albumą",
