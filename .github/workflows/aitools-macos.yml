@@ -1,0 +1,70 @@
+name: RapidRAW AI · macOS
+
+on:
+  push:
+    branches: [aitools]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: macOS · ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    env:
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.arch }}
+      - name: Build app and DMG
+        run: bash src-tauri/scripts/build-aitools-macos.sh
+      - name: Verify bundle and export a sample photo
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          bundle=(src-tauri/target/*-apple-darwin/release/bundle)
+          app=("$bundle"/macos/*.app)
+          exe="$app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
+          lipo "$exe" -verify_arch "${{ matrix.arch }}"
+          codesign --verify --verbose "$app"
+          test -s "$app/Contents/Resources/resources/face_detection_yunet_2023mar.onnx"
+          hdiutil verify "$bundle"/dmg/*.dmg
+          cp public/splash-dark.jpg "$RUNNER_TEMP/sample.jpg"
+          if ! "$exe" export "$RUNNER_TEMP/sample.jpg" --output "$RUNNER_TEMP/edited.jpg" --format jpeg --adjustments "$PWD/portrait.json" 2>&1 | tee "$RUNNER_TEMP/export.log"; then
+            if grep -Fq 'Headless export failed: Failed to find a wgpu adapter:' "$RUNNER_TEMP/export.log" && [[ "$(swift -e 'import Metal; print(MTLCreateSystemDefaultDevice() == nil)')" == true ]]; then
+              echo '::warning::Sample export skipped because this runner has no Metal device.'
+              echo 'Sample export skipped. No Metal device on this runner.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            exit 1
+          fi
+          test -s "$RUNNER_TEMP/edited.jpg"
+          sips -g pixelWidth -g pixelHeight "$RUNNER_TEMP/edited.jpg"
+          echo 'Sample export passed.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: RapidRAW-AI-macOS-${{ matrix.arch }}
+          path: src-tauri/target/*-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

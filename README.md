@@ -1,4 +1,4 @@
-[AITools 定制版 · 婚纱初修与参考调色](AITools.md)
+[AITools 定制版 · 日常初修与 AI 分区](AITools.md) · [macOS 安装包](https://github.com/lifefortech/RapidRAW-AI/actions/workflows/aitools-macos.yml)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/CyberTimon/RapidRAW/assets/.github/assets/editor.jpg" alt="RapidRAW Editor">
