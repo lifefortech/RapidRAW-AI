@@ -732,6 +732,7 @@ pub fn run() {
             integrations::edit_in::edit_in_app,
             integrations::edit_in::cancel_edit_in_app,
             adjustments::auto_adjust::calculate_auto_adjustments,
+            adjustments::portrait::portrait_reference,
             adjustments::white_balance_picker::sample_white_balance,
             adjustments::auto_straighten::calculate_auto_straighten,
             library::sidecars::apply_auto_straighten_to_paths,

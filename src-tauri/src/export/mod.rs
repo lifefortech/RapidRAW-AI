@@ -440,7 +440,7 @@ pub(crate) async fn export_images_impl(
                     ExportAdjustmentsMode::UseSidecars { active_path, .. } => {
                         Some(&image_path_str) == active_path.as_ref()
                     }
-                    ExportAdjustmentsMode::GlobalOverride(_) => false,
+                    ExportAdjustmentsMode::GlobalOverride(..) => false,
                 };
 
                 let new_stem = export_file_stem(
@@ -588,8 +588,21 @@ pub(crate) async fn export_images_impl(
                             None => develop_defaults::resolve(&sidecar.adjustments, &source_path)
                                 .into_owned(),
                         },
-                        ExportAdjustmentsMode::GlobalOverride(adj) => {
-                            let mut adj = adj.clone();
+                        ExportAdjustmentsMode::GlobalOverride(adj, auto) => {
+                            let mut adj = if auto.is_some() {
+                                let mut defaults =
+                                    crate::render::adjustment_utils::default_adjustments(
+                                        &source_path,
+                                    );
+                                if let (Some(target), Some(overrides)) =
+                                    (defaults.as_object_mut(), adj.as_object())
+                                {
+                                    target.extend(overrides.clone());
+                                }
+                                defaults
+                            } else {
+                                adj.clone()
+                            };
                             crate::ai::jobs::resolve_detached(
                                 &app_handle_clone,
                                 &image_path_str,
@@ -648,7 +661,7 @@ pub(crate) async fn export_images_impl(
                     loaded = None;
                 }
 
-                let (js_adjustments, export_xmp, fingerprint) = match loaded {
+                let (mut js_adjustments, export_xmp, fingerprint) = match loaded {
                     Some(prepared) => prepared,
                     None => load_adjustments()?,
                 };
@@ -733,6 +746,16 @@ pub(crate) async fn export_images_impl(
                             source_path_str.as_str(),
                         ),
                     };
+                    if let ExportAdjustmentsMode::GlobalOverride(_, Some(mode)) = &adjustments_mode
+                    {
+                        crate::adjustments::auto_adjust::apply_auto_to_image(
+                            &source_image,
+                            &source_path_str,
+                            &settings,
+                            &mut js_adjustments,
+                            *mode,
+                        );
+                    }
                     if is_current_edit {
                         wait_for_ai_bases(
                             &app_handle_clone,
@@ -1104,6 +1127,44 @@ pub async fn run_headless_export(
         paths.push(session.source.clone());
     }
 
+    let mut custom_adjustments = None;
+    if let Some(adj_path) = &session.adjustments_override {
+        let content = std::fs::read_to_string(adj_path)
+            .map_err(|e| format!("Failed to read adjustments file: {}", e))?;
+        let json: serde_json::Value = serde_json::from_str(&content)
+            .map_err(|e| format!("Failed to parse adjustments JSON: {}", e))?;
+        custom_adjustments = Some(json);
+        cli_println!(
+            "Loaded custom adjustments to override sidecars from: {}",
+            adj_path
+        );
+    }
+
+    let mode = if let Some(adj) = custom_adjustments {
+        let auto = adj
+            .get("autoAdjust")
+            .map(|value| serde_json::from_value(value.clone()))
+            .transpose()
+            .map_err(|e| format!("Invalid autoAdjust in adjustments file: {e}"))?;
+        if let Some(crate::adjustments::auto_adjust::AutoAdjustMode::Portrait { strength, .. }) =
+            auto
+            && !(1..=100).contains(&strength)
+        {
+            return Err("Portrait strength must be between 1 and 100".to_string());
+        }
+        if auto.is_some() {
+            paths.retain(|path| {
+                crate::decode::formats::is_supported_image_file(parse_virtual_path(path).0)
+            });
+        }
+        ExportAdjustmentsMode::GlobalOverride(adj, auto)
+    } else {
+        ExportAdjustmentsMode::UseSidecars {
+            active_path: None,
+            active_adjustments: None,
+        }
+    };
+
     if paths.is_empty() {
         return Err("No supported images found at the source path.".to_string());
     }
@@ -1112,6 +1173,16 @@ pub async fn run_headless_export(
     let is_explicit_file_path =
         paths.len() == 1 && output_path.extension().is_some() && !output_path.is_dir();
 
+    if matches!(mode, ExportAdjustmentsMode::GlobalOverride(_, Some(_)))
+        && resolve_export_output(
+            output_path.to_path_buf(),
+            &session.format,
+            is_explicit_file_path,
+        )
+        .1 == "cube"
+    {
+        return Err("Auto adjustments require a photo output format".to_string());
+    }
     if is_explicit_file_path {
         if let Some(parent) = output_path.parent() {
             std::fs::create_dir_all(parent)
@@ -1145,28 +1216,6 @@ pub async fn run_headless_export(
         dpi: None,
         on_conflict: session.on_conflict,
         export_original: session.export_original,
-    };
-
-    let mut custom_adjustments = None;
-    if let Some(adj_path) = &session.adjustments_override {
-        let content = std::fs::read_to_string(adj_path)
-            .map_err(|e| format!("Failed to read adjustments file: {}", e))?;
-        let json: serde_json::Value = serde_json::from_str(&content)
-            .map_err(|e| format!("Failed to parse adjustments JSON: {}", e))?;
-        custom_adjustments = Some(json);
-        cli_println!(
-            "Loaded custom adjustments to override sidecars from: {}",
-            adj_path
-        );
-    }
-
-    let mode = if let Some(adj) = custom_adjustments {
-        ExportAdjustmentsMode::GlobalOverride(adj)
-    } else {
-        ExportAdjustmentsMode::UseSidecars {
-            active_path: None,
-            active_adjustments: None,
-        }
     };
 
     let total = paths.len();

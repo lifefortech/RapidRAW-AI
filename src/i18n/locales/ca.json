@@ -387,6 +387,24 @@
       "longExposure": "Llarga exposició",
       "astro": "Apilament d'astrofotografia"
     },
+    "portrait": {
+      "after": "2/2 Tria la versió editada de la mateixa foto",
+      "airy": "Lleuger",
+      "before": "1/2 Tria l’original",
+      "cream": "Crema",
+      "film": "Pel·lícula",
+      "forest": "Bosc",
+      "french": "Retro francès",
+      "learn": "Analitza un parell",
+      "mono": "B/N",
+      "natural": "Natural",
+      "pearl": "Perla",
+      "reference": "Referència",
+      "same": "Tria dos fitxers diferents",
+      "saved": "Referència desada",
+      "sunset": "Capvespre",
+      "title": "Retrats de casament"
+    },
     "thumbnail": {
       "addToAlbum": "Afegir a l'àlbum",
       "autoAdjust_one": "Ajustament automàtic",

@@ -387,6 +387,24 @@
       "longExposure": "Longa exposição",
       "astro": "Empilhamento Astro"
     },
+    "portrait": {
+      "after": "2/2 Escolher edição da mesma foto",
+      "airy": "Leve",
+      "before": "1/2 Escolher original",
+      "cream": "Creme",
+      "film": "Filme",
+      "forest": "Floresta",
+      "french": "Retrô francês",
+      "learn": "Analisar par",
+      "mono": "P&B",
+      "natural": "Natural",
+      "pearl": "Pérola",
+      "reference": "Referência",
+      "same": "Escolha arquivos diferentes",
+      "saved": "Referência salva",
+      "sunset": "Pôr do sol",
+      "title": "Retratos de casamento"
+    },
     "thumbnail": {
       "addToAlbum": "Adicionar ao Álbum",
       "autoAdjust_one": "Ajuste Automático",

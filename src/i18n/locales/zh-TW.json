@@ -383,6 +383,24 @@
       "longExposure": "長曝光",
       "astro": "星空堆疊"
     },
+    "portrait": {
+      "after": "2/2 選擇同一張照片的初修版",
+      "airy": "日系清透",
+      "before": "1/2 選擇原片",
+      "cream": "奶油暖調",
+      "film": "底片",
+      "forest": "森林",
+      "french": "法式復古",
+      "learn": "擷取參考色調",
+      "mono": "黑白",
+      "natural": "自然通透",
+      "pearl": "韓式柔白",
+      "reference": "我的參考",
+      "same": "請選擇不同的原片與初修版",
+      "saved": "色調已儲存到「我的參考」",
+      "sunset": "夕陽",
+      "title": "婚紗初修"
+    },
     "thumbnail": {
       "addToAlbum": "新增到相簿",
       "autoAdjust_one": "自動調整",

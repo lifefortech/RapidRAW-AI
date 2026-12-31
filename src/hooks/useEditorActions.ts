@@ -1,3 +1,4 @@
+import type { PortraitMode } from '../components/panel/right/PortraitMenu';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-toastify';
@@ -180,7 +181,7 @@ export const reloadAdjustmentsForPaths = async (paths: string[]) => {
   const { libraryActivePath, setLibrary } = useLibraryStore.getState();
   if (selectedImage && paths.includes(selectedImage.path)) {
     const meta: any = await invoke(Invokes.LoadMetadata, { path: selectedImage.path });
-    if (meta.adjustments && !meta.adjustments.is_null) {
+    if (photoEditorImage()?.path === selectedImage.path && meta.adjustments && !meta.adjustments.is_null) {
       const normalized = normalizeLoadedAdjustments(meta.adjustments);
       setEditor({ adjustments: normalized });
       resetHistory(normalized, selectedImage.path, true);
@@ -188,7 +189,11 @@ export const reloadAdjustmentsForPaths = async (paths: string[]) => {
   }
   if (libraryActivePath && paths.includes(libraryActivePath)) {
     const meta: any = await invoke(Invokes.LoadMetadata, { path: libraryActivePath });
-    if (meta.adjustments && !meta.adjustments.is_null) {
+    if (
+      useLibraryStore.getState().libraryActivePath === libraryActivePath &&
+      meta.adjustments &&
+      !meta.adjustments.is_null
+    ) {
       setLibrary({ libraryActiveAdjustments: normalizeLoadedAdjustments(meta.adjustments) });
     }
   }
@@ -271,24 +276,27 @@ export function useEditorActions() {
   );
 
   const handleAutoAdjustments = useCallback(
-    async (mode: AutoAdjustMode = AutoAdjustMode.Normal) => {
-      const state = useEditorStore.getState();
-      if (!state.selectedImage?.isReady) return;
+    async (mode: AutoAdjustMode | PortraitMode = AutoAdjustMode.Normal) => {
+      const { selectedImage } = useEditorStore.getState();
+      if (!selectedImage || (!selectedImage.isReady && !(await waitForImageReady(selectedImage.path)))) return;
+      const { adjustments } = useEditorStore.getState();
       try {
         const autoAdjustments: Adjustments = await invoke(Invokes.CalculateAutoAdjustments, {
-          jsAdjustments: useEditorStore.getState().adjustments,
+          jsAdjustments: adjustments,
           mode,
         });
+        const current = useEditorStore.getState();
+        if (current.selectedImage?.path !== selectedImage.path || current.adjustments !== adjustments) return;
         setAdjustments(
           (prev: Adjustments) => ({
             ...prev,
             ...autoAdjustments,
             activeTools: mergeActiveTools(prev, autoAdjustments),
           }),
-          t('contextMenus.editor.autoAdjust'),
+          typeof mode === 'string' ? t('contextMenus.editor.autoAdjust') : t('contextMenus.portrait.title'),
         );
       } catch (err) {
-        toast.error(`Failed to apply auto adjustments: ${err}`);
+        toast.error(t('contextMenus.toasts.failedApplyAuto', { err }));
       }
     },
     [setAdjustments, t],

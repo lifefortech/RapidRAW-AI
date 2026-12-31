@@ -383,6 +383,24 @@
       "longExposure": "Uzun Pozlama",
       "astro": "Astro Yığınlama"
     },
+    "portrait": {
+      "after": "2/2 Aynı fotoğrafın düzenlenmiş halini seç",
+      "airy": "Ferah",
+      "before": "1/2 Orijinali seç",
+      "cream": "Krem",
+      "film": "Film",
+      "forest": "Orman",
+      "french": "Retro",
+      "learn": "Çifti karşılaştır",
+      "mono": "Siyah beyaz",
+      "natural": "Doğal",
+      "pearl": "İnci",
+      "reference": "Örneğim",
+      "same": "Farklı dosyalar seçin",
+      "saved": "Örnek kaydedildi",
+      "sunset": "Gün batımı",
+      "title": "Düğün portreleri"
+    },
     "thumbnail": {
       "addToAlbum": "Albüme Ekle",
       "autoAdjust_one": "Otomatik Ayarla",

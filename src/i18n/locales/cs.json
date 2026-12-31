@@ -391,6 +391,24 @@
       "longExposure": "Dlouhá expozice",
       "astro": "Skládání noční oblohy"
     },
+    "portrait": {
+      "after": "2/2 Vybrat upravenou verzi stejné fotky",
+      "airy": "Vzdušný",
+      "before": "1/2 Vybrat originál",
+      "cream": "Krémový",
+      "film": "Film",
+      "forest": "Les",
+      "french": "Retro",
+      "learn": "Porovnat pár",
+      "mono": "ČB",
+      "natural": "Přirozený",
+      "pearl": "Perla",
+      "reference": "Můj vzor",
+      "same": "Vyberte různé soubory",
+      "saved": "Vzor uložen",
+      "sunset": "Soumrak",
+      "title": "Svatební portréty"
+    },
     "thumbnail": {
       "addToAlbum": "Přidat do alba",
       "autoAdjust_one": "Automaticky upravit",

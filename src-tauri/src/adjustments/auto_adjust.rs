@@ -1,7 +1,12 @@
+use super::portrait;
+use crate::app::settings::AppSettings;
 use crate::app::state::AppState;
+use crate::decode::as_shot::as_shot;
+use crate::decode::formats::is_raw_file;
 use crate::render::adjustment_utils::base_look;
 use crate::render::color_space::{working_luma, working_to_srgb};
 use crate::render::image_processing::{apply_exposure, downscale_f32_image};
+use crate::render::options::resolve_render_options;
 use crate::render::options::resolve_render_options_from_handle;
 use glam::Vec3;
 use image::DynamicImage;
@@ -246,24 +251,72 @@ pub fn perform_auto_analysis(image: &DynamicImage, exposure: f32) -> AutoAdjustm
     }
 }
 
-#[derive(Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Deserialize, Debug, Clone, Copy, Default)]
 #[serde(rename_all = "camelCase")]
 pub enum AutoAdjustMode {
     Subtle,
     #[default]
     Normal,
     Strong,
+    Portrait {
+        look: portrait::Look,
+        strength: u8,
+    },
 }
 
-pub fn auto_results_to_json(
-    results: &AutoAdjustmentResults,
+pub fn apply_auto_to_image(
+    image: &DynamicImage,
+    source_path: &str,
+    settings: &AppSettings,
+    adjustments: &mut serde_json::Value,
+    mode: AutoAdjustMode,
+) {
+    let is_raw = is_raw_file(source_path);
+    let base = base_look(
+        adjustments,
+        is_raw,
+        as_shot(source_path),
+        resolve_render_options(settings, is_raw),
+    );
+    let auto_adjustments_json = auto_adjustments(image, is_raw, base.exposure, mode);
+
+    let mut active_tools = crate::render::adjustment_utils::active_tools(adjustments);
+
+    if let (Some(existing_map), Some(auto_map)) = (
+        adjustments.as_object_mut(),
+        auto_adjustments_json.as_object(),
+    ) {
+        for (k, v) in auto_map {
+            if k == "activeTools" {
+                if let Some(auto_tools) = v.as_object() {
+                    active_tools.extend(auto_tools.clone());
+                }
+                existing_map.insert(
+                    k.clone(),
+                    serde_json::Value::Object(std::mem::take(&mut active_tools)),
+                );
+            } else {
+                existing_map.insert(k.clone(), v.clone());
+            }
+        }
+    }
+}
+
+fn auto_adjustments(
+    image: &DynamicImage,
+    is_raw: bool,
+    exposure: f32,
     mode: AutoAdjustMode,
 ) -> serde_json::Value {
     let k = match mode {
         AutoAdjustMode::Subtle => 0.5,
         AutoAdjustMode::Normal => 1.0,
         AutoAdjustMode::Strong => 1.5,
+        AutoAdjustMode::Portrait { look, strength } => {
+            return portrait::adjustments(image, is_raw, exposure, look, strength);
+        }
     };
+    let results = perform_auto_analysis(image, exposure);
     let c = |v: f64| (v * k).clamp(-100.0, 100.0);
     json!({
         "exposure": (results.exposure * k).clamp(-5.0, 5.0),
@@ -307,7 +360,10 @@ pub fn calculate_auto_adjustments(
         loaded_image.as_shot,
         render,
     );
-    let results = perform_auto_analysis(&loaded_image.image, base.exposure);
-
-    Ok(auto_results_to_json(&results, mode.unwrap_or_default()))
+    Ok(auto_adjustments(
+        &loaded_image.image,
+        loaded_image.is_raw,
+        base.exposure,
+        mode.unwrap_or_default(),
+    ))
 }

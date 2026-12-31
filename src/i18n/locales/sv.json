@@ -383,6 +383,24 @@
       "longExposure": "Långtidsexponering",
       "astro": "Astrostackning"
     },
+    "portrait": {
+      "after": "2/2 Välj en redigerad version av samma foto",
+      "airy": "Luftig",
+      "before": "1/2 Välj original",
+      "cream": "Kräm",
+      "film": "Film",
+      "forest": "Skog",
+      "french": "Vintage",
+      "learn": "Jämför bildpar",
+      "mono": "Svartvit",
+      "natural": "Naturlig",
+      "pearl": "Pärla",
+      "reference": "Min referens",
+      "same": "Välj två olika filer",
+      "saved": "Referens sparad",
+      "sunset": "Solnedgång",
+      "title": "Bröllopsporträtt"
+    },
     "thumbnail": {
       "addToAlbum": "Lägg till i album",
       "autoAdjust_one": "Justera automatiskt",

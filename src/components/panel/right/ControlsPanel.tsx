@@ -1,5 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
-import { RotateCcw, PencilSparkles, ChartArea, LayoutList } from 'lucide-react';
+import { portraitMenu } from './PortraitMenu';
+import { isPhotoFile } from '../../../store/videoIntegration';
+import { Heart, RotateCcw, PencilSparkles, ChartArea, LayoutList } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -232,6 +234,20 @@ export default function Controls() {
   return (
     <div className="flex flex-col h-full">
       <PanelHeader title={t('editor.adjustments.title')}>
+        {selectedImage && isPhotoFile(selectedImage.path) && (
+          <button
+            className="p-2 rounded-full hover:bg-surface disabled:opacity-50 transition-colors"
+            disabled={!selectedImage.isReady}
+            aria-label={t('contextMenus.portrait.title')}
+            data-tooltip={t('contextMenus.portrait.title')}
+            onClick={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              showContextMenu(rect.left, rect.bottom, portraitMenu(handleAutoAdjustments));
+            }}
+          >
+            <Heart size={18} />
+          </button>
+        )}
         <button
           className="p-2 rounded-full hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           disabled={!selectedImage}

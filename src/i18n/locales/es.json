@@ -387,6 +387,24 @@
       "longExposure": "Larga exposición",
       "astro": "Apilamiento astronómico"
     },
+    "portrait": {
+      "after": "2/2 Elegir edición de la misma foto",
+      "airy": "Ligero",
+      "before": "1/2 Elegir original",
+      "cream": "Crema",
+      "film": "Película",
+      "forest": "Bosque",
+      "french": "Vintage francés",
+      "learn": "Analizar un par",
+      "mono": "B/N",
+      "natural": "Natural",
+      "pearl": "Perla",
+      "reference": "Mi referencia",
+      "same": "Elige dos archivos distintos",
+      "saved": "Guardado en Mi referencia",
+      "sunset": "Ocaso",
+      "title": "Retratos de boda"
+    },
     "thumbnail": {
       "addToAlbum": "Agregar al álbum",
       "autoAdjust_one": "Ajuste automático",

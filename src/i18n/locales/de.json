@@ -383,6 +383,24 @@
       "longExposure": "Langzeitbelichtung",
       "astro": "Astro-Stacking"
     },
+    "portrait": {
+      "after": "2/2 Bearbeitete Version desselben Fotos wählen",
+      "airy": "Luftig",
+      "before": "1/2 Original wählen",
+      "cream": "Creme",
+      "film": "Film",
+      "forest": "Wald",
+      "french": "Vintage",
+      "learn": "Bildpaar auswerten",
+      "mono": "S/W",
+      "natural": "Natürlich",
+      "pearl": "Perlweiß",
+      "reference": "Meine Vorlage",
+      "same": "Zwei verschiedene Dateien wählen",
+      "saved": "Als Vorlage gespeichert",
+      "sunset": "Abendrot",
+      "title": "Hochzeitsporträts"
+    },
     "thumbnail": {
       "addToAlbum": "Zu Album hinzufügen",
       "autoAdjust_one": "Autom. anpassen",

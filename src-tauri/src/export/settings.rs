@@ -201,7 +201,10 @@ pub(crate) enum ExportAdjustmentsMode {
         active_path: Option<String>,
         active_adjustments: Option<Value>,
     },
-    GlobalOverride(Value),
+    GlobalOverride(
+        Value,
+        Option<crate::adjustments::auto_adjust::AutoAdjustMode>,
+    ),
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy)]

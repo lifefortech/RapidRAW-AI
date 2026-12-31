@@ -383,6 +383,24 @@
       "longExposure": "Lange belichting",
       "astro": "Astrostapeling"
     },
+    "portrait": {
+      "after": "2/2 Kies de bewerkte versie van dezelfde foto",
+      "airy": "Luchtig",
+      "before": "1/2 Kies origineel",
+      "cream": "Crème",
+      "film": "Film",
+      "forest": "Bos",
+      "french": "Vintage",
+      "learn": "Vergelijk paar",
+      "mono": "Z/W",
+      "natural": "Natuurlijk",
+      "pearl": "Parel",
+      "reference": "Referentie",
+      "same": "Kies twee verschillende bestanden",
+      "saved": "Referentie opgeslagen",
+      "sunset": "Avondrood",
+      "title": "Bruidsportretten"
+    },
     "thumbnail": {
       "addToAlbum": "Aan album toevoegen",
       "autoAdjust_one": "Autom. aanpassen",

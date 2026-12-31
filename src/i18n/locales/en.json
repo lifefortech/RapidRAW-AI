@@ -383,6 +383,24 @@
       "longExposure": "Long Exposure",
       "astro": "Astro Stacking"
     },
+    "portrait": {
+      "after": "2/2 Select edited version of the same photo",
+      "airy": "Airy",
+      "before": "1/2 Select original",
+      "cream": "Cream",
+      "film": "Film",
+      "forest": "Forest",
+      "french": "French vintage",
+      "learn": "Sample a pair",
+      "mono": "B&W",
+      "natural": "Natural",
+      "pearl": "Soft pearl",
+      "reference": "My reference",
+      "same": "Choose two different files",
+      "saved": "Saved to My reference",
+      "sunset": "Sunset",
+      "title": "Wedding portraits"
+    },
     "thumbnail": {
       "addToAlbum": "Add to Album",
       "autoAdjust_one": "Auto Adjust",

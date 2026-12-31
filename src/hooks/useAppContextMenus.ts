@@ -110,6 +110,7 @@ import {
   LENS_CORRECTION_AUTO,
   LENS_CORRECTION_OFF,
 } from '../utils/adjustments';
+import { portraitMenu, type PortraitMode } from '../components/panel/right/PortraitMenu';
 import TaggingSubMenu from '../components/panel/library/TaggingSubMenu';
 import {
   adjustmentsCopySource,
@@ -548,6 +549,13 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
             },
             {
               photoOnly: true,
+              label: t('contextMenus.portrait.title'),
+              icon: Heart,
+              disabled: !selectedImage?.isReady,
+              submenu: portraitMenu(handleAutoAdjustments),
+            },
+            {
+              photoOnly: true,
               label: t('contextMenus.editor.autoStraighten'),
               icon: ScanLine,
               onClick: handleAutoStraighten,
@@ -911,7 +919,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
         }
       };
 
-      const handleApplyAutoAdjustmentsToSelection = (mode: AutoAdjustMode) => {
+      const handleApplyAutoAdjustmentsToSelection = (mode: AutoAdjustMode | PortraitMode) => {
         const editingPath = activeView === 'editor' ? selectedImage?.path : undefined;
         const batchPaths = finalSelection.filter((p) => p !== editingPath);
         if (batchPaths.length < finalSelection.length) {
@@ -1012,6 +1020,13 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
               label: autoAdjustLabel,
               icon: PencilSparkles,
               submenu: buildAutoAdjustModeOptions(t, handleApplyAutoAdjustmentsToSelection),
+            },
+            {
+              photoOnly: true,
+              label: t('contextMenus.portrait.title'),
+              icon: Heart,
+
+              submenu: portraitMenu(handleApplyAutoAdjustmentsToSelection, selectionCount),
             },
             {
               photoOnly: true,

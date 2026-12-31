@@ -383,6 +383,24 @@
       "longExposure": "長時間露光",
       "astro": "天体スタッキング"
     },
+    "portrait": {
+      "after": "2/2 同じ写真の補正後の画像を選択",
+      "airy": "エアリー",
+      "before": "1/2 元の写真を選択",
+      "cream": "クリーム",
+      "film": "フィルム",
+      "forest": "森",
+      "french": "フレンチ",
+      "learn": "色調を抽出",
+      "mono": "モノクロ",
+      "natural": "ナチュラル",
+      "pearl": "パール",
+      "reference": "マイ参考色",
+      "same": "異なるファイルを選択してください",
+      "saved": "参考色を保存しました",
+      "sunset": "夕暮れ",
+      "title": "ウェディング補正"
+    },
     "thumbnail": {
       "addToAlbum": "アルバムに追加",
       "autoAdjust_one": "自動補正",

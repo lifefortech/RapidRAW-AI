@@ -387,6 +387,24 @@
       "longExposure": "Lunga esposizione",
       "astro": "Astro Stacking"
     },
+    "portrait": {
+      "after": "2/2 Scegli la versione modificata della stessa foto",
+      "airy": "Arioso",
+      "before": "1/2 Scegli originale",
+      "cream": "Crema",
+      "film": "Pellicola",
+      "forest": "Bosco",
+      "french": "Vintage",
+      "learn": "Analizza coppia",
+      "mono": "B/N",
+      "natural": "Naturale",
+      "pearl": "Perla",
+      "reference": "Riferimento",
+      "same": "Scegli due file diversi",
+      "saved": "Riferimento salvato",
+      "sunset": "Tramonto",
+      "title": "Ritratti di nozze"
+    },
     "thumbnail": {
       "addToAlbum": "Aggiungi all'Album",
       "autoAdjust_one": "Regolazione Automatica",

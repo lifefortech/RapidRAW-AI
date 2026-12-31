@@ -1,9 +1,6 @@
-use crate::adjustments::auto_adjust::{
-    AutoAdjustMode, auto_results_to_json, perform_auto_analysis,
-};
+use crate::adjustments::auto_adjust::{AutoAdjustMode, apply_auto_to_image};
 use crate::app::settings::{AppSettings, load_settings};
 use crate::app::state::AppState;
-use crate::decode::as_shot::as_shot;
 use crate::decode::formats::is_raw_file;
 use crate::decode::image_loader;
 use crate::library::albums::add_paths;
@@ -15,9 +12,8 @@ use crate::library::thumbnails::{
 };
 use crate::metadata::history::{Kind, Record};
 use crate::metadata::sidecar::{ImageFlag, ImageMetadata, update_sidecar_recorded};
-use crate::render::adjustment_utils::{CAMERA_MATCH_KEY, base_look, default_adjustments};
+use crate::render::adjustment_utils::{CAMERA_MATCH_KEY, default_adjustments};
 use crate::render::gpu::context::get_or_init_gpu_context;
-use crate::render::options::resolve_render_options;
 use anyhow::Result;
 use image::DynamicImage;
 use rayon::prelude::*;
@@ -525,36 +521,7 @@ pub async fn apply_auto_adjustments_to_paths(
         "auto adjustments",
         true,
         move |image, source_path, settings, adjustments| {
-            let is_raw = is_raw_file(source_path);
-            let base = base_look(
-                adjustments,
-                is_raw,
-                as_shot(source_path),
-                resolve_render_options(settings, is_raw),
-            );
-            let auto_results = perform_auto_analysis(image, base.exposure);
-            let auto_adjustments_json = auto_results_to_json(&auto_results, mode);
-
-            let mut active_tools = crate::render::adjustment_utils::active_tools(adjustments);
-
-            if let (Some(existing_map), Some(auto_map)) = (
-                adjustments.as_object_mut(),
-                auto_adjustments_json.as_object(),
-            ) {
-                for (k, v) in auto_map {
-                    if k == "activeTools" {
-                        if let Some(auto_tools) = v.as_object() {
-                            active_tools.extend(auto_tools.clone());
-                        }
-                        existing_map.insert(
-                            k.clone(),
-                            serde_json::Value::Object(std::mem::take(&mut active_tools)),
-                        );
-                    } else {
-                        existing_map.insert(k.clone(), v.clone());
-                    }
-                }
-            }
+            apply_auto_to_image(image, source_path, settings, adjustments, mode);
         },
     )
     .await

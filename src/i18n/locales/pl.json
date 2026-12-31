@@ -391,6 +391,24 @@
       "longExposure": "Długa ekspozycja",
       "astro": "Składanie nocnego nieba"
     },
+    "portrait": {
+      "after": "2/2 Wybierz edycję tego samego zdjęcia",
+      "airy": "Lekki",
+      "before": "1/2 Wybierz oryginał",
+      "cream": "Kremowy",
+      "film": "Film",
+      "forest": "Las",
+      "french": "Retro",
+      "learn": "Porównaj parę",
+      "mono": "Czarno-biały",
+      "natural": "Naturalny",
+      "pearl": "Perłowy",
+      "reference": "Mój wzór",
+      "same": "Wybierz dwa różne pliki",
+      "saved": "Wzór zapisany",
+      "sunset": "Zachód",
+      "title": "Portrety ślubne"
+    },
     "thumbnail": {
       "addToAlbum": "Dodaj do albumu",
       "autoAdjust_one": "Auto-korekta",

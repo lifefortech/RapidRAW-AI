@@ -391,6 +391,24 @@
       "longExposure": "Ilgas išlaikymas",
       "astro": "Žvaigždėto dangaus sujungimas"
     },
+    "portrait": {
+      "after": "2/2 Pasirinkite tą pačią redaguotą nuotrauką",
+      "airy": "Lengvas",
+      "before": "1/2 Pasirinkite originalą",
+      "cream": "Kreminis",
+      "film": "Juosta",
+      "forest": "Miškas",
+      "french": "Retro",
+      "learn": "Lyginti porą",
+      "mono": "Nespalvotas",
+      "natural": "Natūralus",
+      "pearl": "Perlų",
+      "reference": "Pavyzdys",
+      "same": "Pasirinkite skirtingus failus",
+      "saved": "Pavyzdys įrašytas",
+      "sunset": "Saulėlydis",
+      "title": "Vestuvių portretai"
+    },
     "thumbnail": {
       "addToAlbum": "Pridėti į albumą",
       "autoAdjust_one": "Automatinis koregavimas",

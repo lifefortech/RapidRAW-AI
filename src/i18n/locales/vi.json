@@ -383,6 +383,24 @@
       "longExposure": "Phơi sáng dài",
       "astro": "Ghép ảnh thiên văn"
     },
+    "portrait": {
+      "after": "2/2 Chọn bản chỉnh sửa của cùng ảnh",
+      "airy": "Trong trẻo",
+      "before": "1/2 Chọn ảnh gốc",
+      "cream": "Kem",
+      "film": "Phim",
+      "forest": "Rừng",
+      "french": "Cổ điển Pháp",
+      "learn": "So sánh cặp ảnh",
+      "mono": "Đen trắng",
+      "natural": "Tự nhiên",
+      "pearl": "Ngọc trai",
+      "reference": "Mẫu của tôi",
+      "same": "Chọn hai tệp khác nhau",
+      "saved": "Đã lưu mẫu",
+      "sunset": "Hoàng hôn",
+      "title": "Chân dung cưới"
+    },
     "thumbnail": {
       "addToAlbum": "Thêm vào album",
       "autoAdjust_one": "Tự chỉnh",

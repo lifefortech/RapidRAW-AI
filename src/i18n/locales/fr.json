@@ -387,6 +387,24 @@
       "longExposure": "Pose longue",
       "astro": "Empilement astro"
     },
+    "portrait": {
+      "after": "2/2 Choisir la version retouchée de la même photo",
+      "airy": "Aérien",
+      "before": "1/2 Choisir l’original",
+      "cream": "Crème",
+      "film": "Argentique",
+      "forest": "Forêt",
+      "french": "Rétro chic",
+      "learn": "Analyser une paire",
+      "mono": "N&B",
+      "natural": "Naturel",
+      "pearl": "Perlé",
+      "reference": "Ma référence",
+      "same": "Choisissez deux fichiers différents",
+      "saved": "Enregistré dans Ma référence",
+      "sunset": "Crépuscule",
+      "title": "Portraits de mariage"
+    },
     "thumbnail": {
       "addToAlbum": "Ajouter à l'album",
       "autoAdjust_one": "Ajustement auto",
