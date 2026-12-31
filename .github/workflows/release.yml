@@ -1,8 +1,11 @@
 name: 'Release: Build & Package App'
 
 on:
-  release:
-    types: [created]
+  workflow_call:
+    inputs:
+      release-id:
+        required: true
+        type: string
 
 jobs:
   release:
@@ -55,7 +58,7 @@ jobs:
             asset-prefix: '04'
     uses: ./.github/workflows/build.yml
     with:
-      release-id: ${{ github.event.release.id }}
+      release-id: ${{ inputs.release-id }}
       platform: ${{ matrix.platform }}
       target: ${{ matrix.target }}
       build-args: ${{ matrix.args }}

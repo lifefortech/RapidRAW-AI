@@ -44,9 +44,13 @@
 
 [示例参数](portrait.json) 的 `look` 依次可填 `daily`、`natural`、`pearl`、`french`、`airy`、`cream`、`film`、`forest`、`sunset`、`mono`。强度 `strength` 取 1 到 100 的整数。在 `portrait` 中可选填 `zones`，取 `off`、`people`、`subject` 或 `sky`。例如 `{"autoAdjust":{"portrait":{"look":"daily","strength":70,"zones":"subject"}}}`。旧配置不填时默认关闭分区。自动处理需要照片输出格式。
 
+## 发布与更新
+
+见 [从 GitHub Actions 到软件内更新的完整配置手册](RELEASING.zh-CN.md)。从 1.7.6 起，在设置的常规页面检查本仓库的正式版。初次安装用 Windows NSIS 安装包或把 Mac 应用拷入应用程序目录。便携版通过发布页更新。
+
 ## 在 Mac 上使用
 
-在自己的 GitHub 仓库打开 [macOS 构建](https://github.com/lifefortech/RapidRAW-AI/actions/workflows/aitools-macos.yml)，选择成功的运行，在 Artifacts 下载对应架构的压缩包。Apple 芯片选 arm64，Intel 选 x86_64。解压后打开 DMG，将 RapidRAW 拖入「应用程序」。安装包采用临时签名，未经过 Apple 公证。如果系统拦截，建议从已检查的源码在自己的 Mac 上构建。
+在自己的 GitHub 仓库打开 [桌面构建](https://github.com/lifefortech/RapidRAW-AI/actions/workflows/aitools-macos.yml)，选择成功的运行，在 Artifacts 下载对应架构的压缩包。Apple 芯片选 darwin-aarch64，Intel 选 darwin-x86_64。解压后打开 DMG，将 RapidRAW 拖入「应用程序」。安装包采用临时签名，未经过 Apple 公证。如果系统拦截，建议从已检查的源码在自己的 Mac 上构建。
 
 本地构建需要 Apple 芯片 macOS 14 以上或 Intel macOS 13 以上、Xcode 命令行工具、Node.js 22 和 rustup。在原生终端执行以下命令。
 
@@ -57,7 +61,7 @@ bash src-tauri/scripts/build-aitools-macos.sh
 open src-tauri/target/*-apple-darwin/release/bundle/
 ```
 
-构建脚本读取项目的 Rust 版本，下载并核对 OpenCV YuNet 模型，安装前端依赖并打包。首次构建需要访问 GitHub、npm、Rust 和 Hugging Face。推送到 `aitools` 或在 Actions 手动启动时，两种架构分别构建，并用仓库的示例图执行初修导出检查。如果运行环境无 Metal 设备，构建摘要会标明跳过导出。安装包保留 14 天。此流程不会创建 Release。
+构建脚本读取项目的 Rust 版本，下载并核对 OpenCV YuNet 模型，安装前端依赖并打包。首次构建需要访问 GitHub、npm、Rust 和 Hugging Face。在 Actions 选择 RapidRAW AI · Desktop 并手动启动时，两种 Mac 架构分别构建，并用仓库的示例图执行初修导出检查。如果运行环境无 Metal 设备，构建摘要会标明跳过导出。手动构建的临时安装包保留 14 天。推送到 aitools 分支只检查，推送版本标签才会尝试创建 Release 草稿。
 
 ## 维护
 

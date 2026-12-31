@@ -1,4 +1,4 @@
-[AITools 定制版 · 日常初修与 AI 分区](AITools.md) · [macOS 安装包](https://github.com/lifefortech/RapidRAW-AI/actions/workflows/aitools-macos.yml)
+[AITools 定制版 · 日常初修与 AI 分区](AITools.md) · [发布与自动更新手册](RELEASING.zh-CN.md) · [桌面测试包](https://github.com/lifefortech/RapidRAW-AI/actions/workflows/aitools-macos.yml)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/CyberTimon/RapidRAW/assets/.github/assets/editor.jpg" alt="RapidRAW Editor">
