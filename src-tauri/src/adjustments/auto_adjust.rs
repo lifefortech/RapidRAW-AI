@@ -278,7 +278,7 @@ pub fn apply_auto_to_image(
         as_shot(source_path),
         resolve_render_options(settings, is_raw),
     );
-    let auto_adjustments_json = auto_adjustments(image, is_raw, base.exposure, mode);
+    let auto_adjustments_json = auto_adjustments(image, is_raw, base.exposure, mode, adjustments);
 
     let mut active_tools = crate::render::adjustment_utils::active_tools(adjustments);
 
@@ -307,13 +307,21 @@ fn auto_adjustments(
     is_raw: bool,
     exposure: f32,
     mode: AutoAdjustMode,
+    current: &serde_json::Value,
 ) -> serde_json::Value {
     let k = match mode {
         AutoAdjustMode::Subtle => 0.5,
         AutoAdjustMode::Normal => 1.0,
         AutoAdjustMode::Strong => 1.5,
         AutoAdjustMode::Portrait { look, strength } => {
-            return portrait::adjustments(image, is_raw, exposure, look, strength);
+            return portrait::adjustments(
+                image,
+                is_raw,
+                exposure,
+                look,
+                strength,
+                current["whiteBalance"].is_object(),
+            );
         }
     };
     let results = perform_auto_analysis(image, exposure);
@@ -365,5 +373,6 @@ pub fn calculate_auto_adjustments(
         loaded_image.is_raw,
         base.exposure,
         mode.unwrap_or_default(),
+        &js_adjustments,
     ))
 }

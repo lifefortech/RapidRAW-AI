@@ -22,5 +22,9 @@ cargo build --locked --release --features tauri/custom-protocol --manifest-path 
 if ($LASTEXITCODE) { throw 'RapidRAW build failed' }
 New-Item -ItemType Directory -Force -Path out | Out-Null
 Copy-Item -LiteralPath src-tauri\resources,src-tauri\lensfun_db -Destination out -Recurse -Force
+$meter = '..\NikonApp\ai\models\face_detection_yunet_2023mar.onnx'
+if (Test-Path -LiteralPath $meter -PathType Leaf) {
+    Copy-Item -LiteralPath $meter -Destination out\resources -Force
+}
 Copy-Item -LiteralPath src-tauri\target\release\RapidRAW.exe,LICENSE,AITools.md -Destination out -Force
 Get-Item -LiteralPath out\RapidRAW.exe,out\resources\onnxruntime.dll,out\resources\DirectML.dll
