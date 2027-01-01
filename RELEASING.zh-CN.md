@@ -20,8 +20,8 @@ flowchart LR
 
 | 你做的事 | GitHub 做的事 | 如何判断成功 |
 | --- | --- | --- |
-| 推送 `aitools` | Ubuntu 运行类型检查、ESLint、翻译运行检查、Vite 构建和发布配置检查 | check 通过。package 和 draft 显示跳过是正常的 |
-| 在 Actions 选 **RapidRAW AI · Desktop → Run workflow → aitools** | 通过检查后分别构建三种安装包 | 运行页底部有三个 Artifacts。不会创建版本或使用签名私钥 |
+| 普通推送 `aitools` | Ubuntu 运行类型检查、ESLint、翻译运行检查、Vite 构建和发布配置检查 | check 通过。package 和 draft 显示跳过是正常的 |
+| 在 Actions 选 **RapidRAW AI · Desktop → Run workflow → aitools**，或在推送到 `aitools` 的最后一条提交消息中加 `[package]` | 通过检查后分别构建三种安装包 | 运行页底部有三个 Artifacts。不会创建版本或使用签名私钥 |
 | 推送 `v1.7.6` 标签 | 三个平台都成功后签名、生成清单和 SHA256SUMS.txt、上传 Release 草稿 | 维护者在 Releases 看到 Draft |
 | 在草稿检查附件并点击 **Publish release** | 稳定版对外可见，设为 Latest 后客户端才通过固定地址找到它 | 在退出登录的浏览器能打开清单和安装包链接 |
 
@@ -146,7 +146,7 @@ $m.platforms.'windows-x86_64'.url
 
 | 现象 | 排查方式 |
 | --- | --- |
-| 推送代码没有安装包 | 分支推送只检查。需要包就手动 Run workflow，选 aitools |
+| 推送代码没有安装包 | 普通分支推送只检查。可以手动 Run workflow，选 aitools，或用 git commit -m "调整导出 [package]" 提交实际修改后再推送。只有最后一条提交消息会触发 |
 | 看到旧的 macOS 工作流 | 确认新工作流已推到默认分支。网页显示远端状态，文件名沿用旧名 |
 | 检查更新不可用 | 首次发布前、只有草稿、缺少 latest.json 或 GitHub 网络异常都可能出现。检查清单地址 |
 | Sign 失败 | 核对五个原始文件、同一版本、公钥、密码和标签。失败后用干净目录重新汇集五个文件 |
