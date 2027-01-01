@@ -168,7 +168,18 @@ go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.9 .github/workflows/aitoo
 
 1.7.6 本地打包时，TypeScript、ESLint、Rust 格式、21 种语言的占位符和复数检查、工作流静态检查均已通过。单独的 i18n:check 因键排序差异返回非零。已在临时目录执行提取，将结果与仓库中 21 份 JSON 逐一解析后做深度比较，内容一致。为了不混入大范围格式改动，保留原排序。若新增翻译键时报告缺失或值变化，需要另行处理。
 
-实际用仓库的 public/splash-dark.jpg 和 portrait.json 做了 Windows 命令行初修，并用与更新插件相同的 minisign-verify 库验证了 NSIS 安装包签名和绑定版本。本次三平台清单演练中，Windows 使用真实安装器，Mac 文件只是临时占位，不能用于发布。此前 1.7.5 的 Mac 运行记录不能替代 1.7.6 的三平台联测。
+实际用仓库的 public/splash-dark.jpg 和 portrait.json 做了 Windows 命令行初修，并用与更新插件相同的 minisign-verify 库验证了 NSIS 安装包签名和绑定版本。本次三平台清单演练中，Windows 使用真实安装器，Mac 文件只是临时占位，不能用于发布。本地签名演练与下方云端打包是两次独立验证。
+
+### 1.7.6 的真实运行记录
+
+| 提交 | 查看 Actions | 结果 |
+| --- | --- | --- |
+| 33dac660 | [普通推送](https://github.com/lifefortech/RapidRAW-AI/actions/runs/53088367756) | check 通过，package 和 draft 跳过 |
+| a329cc6b | [指定测试打包](https://github.com/lifefortech/RapidRAW-AI/actions/runs/53088516029) | check 和三种架构的 package 通过，draft 跳过 |
+
+打开第二个链接，点每个 Package 查看具体步骤。Windows 生成了 RapidRAW_1.7.6_x64-setup.exe。两台 Mac 的临时签名、DMG 和 YuNet 校验都通过，样片导出均产生 2918 × 2917 的 JPEG。Mac 压缩包中的 DMG 用于首次安装，.app.tar.gz 用于制作更新。三个临时包预计于 2027 年 1 月 15 日到期，过期后可以重新手动构建。
+
+此次未向 GitHub 写入签名私钥，未推送版本标签。没有创建 Release，也没有进行新旧版本覆盖安装。测试包可用并不代表 latest.json 已经上线。
 
 ## 参考
 
